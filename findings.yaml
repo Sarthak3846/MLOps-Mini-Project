@@ -1,62 +1,76 @@
-# MP046 findings --- fill in every value, keep every key.
-# The marking tool reads this file. Write null only where the comment says so.
-# Use the exact column names and group values from your data files.
+# MP046 findings
 
-group_id: "G208"          # your group id, e.g. "G042"
+group_id: "G208"
 problem_id: "MP046"
 
 data_issues:
-  # For each of the 7 kinds: present: true or false.
-  # If present is false, leave the other values as null.
   leaking_column:
-    present: null
-    column: null           # the column that must not be used as a feature
+    present: true
+    column: "units_billed_in_gst_return"
+
   unit_mixup:
-    present: null
-    column: null           # the column recorded in a different unit
-    group_value: null      # the value of locality whose rows are affected
-    factor: null           # wrong value = right value x factor
+    present: true
+    column: "discount_pct"
+    group_value: "Cantonment"
+    factor: 0.01
+
   sentinel_value:
-    present: null
-    column: null
-    value: null            # the special number typed instead of a blank
-    count: null            # how many rows have it
+    present: true
+    column: "stock_lines"
+    value: 999
+    count: 1
+
   duplicate_rows:
-    present: null
-    count: null            # number of EXTRA copies (rows you would delete)
+    present: true
+    count: 47
+
   stuck_sensor:
-    present: null
+    present: false
     column: null
-    start_date: null       # first date with the stuck value, YYYY-MM-DD
-    end_date: null         # last date with the stuck value, YYYY-MM-DD
+    start_date: null
+    end_date: null
+
   target_typos:
-    present: null
-    count: null            # rows whose target was typed 10 times too big
+    present: true
+    count: 9
+
   spelling_variants:
-    present: null
-    column: null
-    true_levels: null      # how many real categories there are after cleaning
+    present: true
+    column: "shop_type"
+    true_levels: 3
+
 
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
+  experiment_name: "mp046-pharmacy-sales"
+  best_run_id: "48e7e125a88f41f0ad2ac0fc578e9d4a"
+  registered_model_name: "mp046-sales-model"
+  champion_version: 2
+
+retraining:
+  experiment_name: "mp046-pharmacy-sales-local"
+  run_id: "14cb68156bee43408c469c7f86dbe97c"
+  selected_model: "ridge"
+  v1_mae_on_check: 53.2632
+  v2_mae_on_check: 36.2733
+  improvement_percent: 31.90
+  decision: "promote_v2"
+  registered_version: 2
+
 
 monitoring:
-  psi:                     # cleaned train.csv vs later.csv, 10 bins
-    flu_cases_reported: null
-    temp_c: null
-    nearby_clinics: null
-    discount_pct: null
-    stock_lines: null
-    distance_to_hospital_km: null
-  most_drifted_feature: null
-  mae_by_group:            # v1 on later.csv, per value of locality
-    'Old Town': null
-    'New Town': null
-    'Cantonment': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+  psi:
+    stock_lines: 5.237528
+    flu_cases_reported: 0.076246
+    discount_pct: 0.047814
+    distance_to_hospital_km: 0.031912
+    temp_c: 0.030497
+    nearby_clinics: 0.018521
+  most_drifted_feature: "stock_lines"
+  mae_by_group:
+    "Old Town": 171.3994
+    "New Town": 34.1068
+    "Cantonment": 37.1605
+  worst_served_group: "Old Town"
+  mae_v1_on_check: 53.2632
+  mae_v2_on_check: 36.2733
+  decision: "promote_v2"
